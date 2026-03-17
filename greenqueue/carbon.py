@@ -106,26 +106,29 @@ def is_clean_now(zone: str = "IN-SO", strict: bool = False) -> bool:
 def get_best_window(zone: str = "IN-SO", hours_ahead: int = 24) -> dict:
     """
     Find the cleanest hour in the next N hours using forecast.
-    Falls back to simulated forecast if no API key.
+    Falls back to simulated forecast if no API key or forecast fails.
     """
     api_key = os.getenv("ELECTRICITY_MAPS_API_KEY")
-    
+
     if api_key:
         try:
             forecast = _fetch_forecast(zone, api_key)
             hours = forecast.get("forecast", [])[:hours_ahead]
             if hours:
                 best = min(hours, key=lambda x: x["carbonIntensity"])
+                # Normalise keys so callers always get hours_from_now
+                best["hours_from_now"] = hours.index(best)
                 best["source"] = "live"
                 return best
         except Exception as e:
             print(f"Forecast API failed ({e}), using simulation")
-    
-    # Simulated forecast — find cleanest hour in next N hours
+
+    # Simulated forecast
     current_hour = datetime.now().hour
     best_hour = None
     best_intensity = float("inf")
-    
+    best_hours_from_now = 0
+
     for h in range(hours_ahead):
         hour = (current_hour + h) % 24
         if 10 <= hour <= 15:
@@ -136,12 +139,12 @@ def get_best_window(zone: str = "IN-SO", hours_ahead: int = 24) -> dict:
             intensity = 380
         else:
             intensity = 420
-        
+
         if intensity < best_intensity:
             best_intensity = intensity
             best_hour = hour
             best_hours_from_now = h
-    
+
     return {
         "hour": best_hour,
         "carbonIntensity": best_intensity,
