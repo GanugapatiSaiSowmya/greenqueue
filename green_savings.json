@@ -1,0 +1,17 @@
+{
+  "total_tasks": 1,
+  "deferred_tasks": 0,
+  "immediate_tasks": 1,
+  "carbon_saved_g": 0.18,
+  "avg_intensity_at_run": 420.0,
+  "history": [
+    {
+      "task_name": "fetch_user_data",
+      "deferred": false,
+      "wait_hours": 0,
+      "carbon_at_run": 420,
+      "carbon_saved_g": 0.18,
+      "timestamp": "2026-03-17T23:57:10.889270"
+    }
+  ]
+}
